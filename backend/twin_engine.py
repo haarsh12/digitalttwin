@@ -37,7 +37,9 @@ def compute_resilience_score(
     flood_risk = rain_index * flood_base * (1 - veg_index)
 
     urban_penalty = 0.2 * (1 - veg_index)
-    urban_stress_index = round(urban_penalty + 0.3 * heat_risk + 0.2 * flood_risk, 3)
+    urban_stress_index = round(
+        urban_penalty + 0.3 * heat_risk + 0.2 * flood_risk, 3
+    )
 
     total_risk = (0.5 * heat_risk) + (0.3 * flood_risk) + urban_penalty
 
@@ -61,6 +63,15 @@ def compute_resilience_score(
         round(max(0, resilience_score - 2 - rain_index * 5), 2),
     ]
 
+    # 🔴 NEW FEATURE: Greenery + Concretization Status
+    status = "safe"
+
+    # Low greenery + high urban stress
+    if veg_index < 0.3 and urban_stress_index > 0.5:
+        status = "danger"
+    elif veg_index < 0.4:
+        status = "warning"
+
     return {
         "temperature": round(temperature, 1),
         "rainfall": round(rainfall, 1),
@@ -71,4 +82,5 @@ def compute_resilience_score(
         "urban_stress_index": urban_stress_index,
         "affected_population": affected_population,
         "projection_5y": projection_5y,
+        "status": status,
     }
